@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concesionario – Sistema de Gestión</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0f1117;
+      --surface: #1a1d27;
+      --border:  #2a2d3d;
+      --accent:  #4f8ef7;
+      --accent2: #6c63ff;
+      --text:    #e2e8f0;
+      --muted:   #718096;
+      --danger:  #e53e3e;
+      --success: #38a169;
+      --radius:  10px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header svg { width: 40px; height: 40px; }
+    header h1  { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; }
+    header span { color: var(--accent); }
+
+    /* ── Nav tabs ── */
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 24px 40px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: color .2s, border-color .2s;
+    }
+    nav button.active,
+    nav button:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ── Sections ── */
+    .section { display: none; padding: 32px 40px; max-width: 1100px; margin: 0 auto; }
+    .section.active { display: block; }
+
+    h2 { font-size: 1.3rem; margin-bottom: 24px; color: var(--text); }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 28px;
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 20px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; font-size: .8rem; }
+
+    /* ── Form grid ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; color: var(--muted); }
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: .9rem;
+      padding: 9px 12px;
+      transition: border-color .2s;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    select option { background: var(--surface); }
+
+    .btn-primary {
+      margin-top: 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 28px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-primary:hover { opacity: .85; }
+
+    .msg { min-height: 20px; margin-top: 10px; font-size: .88rem; font-weight: 600; }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    thead th {
+      background: var(--bg);
+      color: var(--muted);
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: .75rem;
+      letter-spacing: .5px;
+    }
+    tbody tr:hover { background: rgba(79,142,247,.05); }
+    tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+
+    .btn-eliminar {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: .78rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-eliminar:hover { background: var(--danger); color: #fff; }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="40" height="40" rx="8" fill="#4f8ef7" fill-opacity=".15"/>
+    <path d="M8 26l4-10h16l4 10H8z" stroke="#4f8ef7" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="14" cy="28" r="2.5" stroke="#4f8ef7" stroke-width="1.8"/>
+    <circle cx="26" cy="28" r="2.5" stroke="#4f8ef7" stroke-width="1.8"/>
+    <path d="M12 22h16M20 16v6" stroke="#4f8ef7" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+  <h1>Concesionario <span>Auto</span>gestión</h1>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('vehiculos', this)">🚗 Vehículos</button>
+  <button onclick="showTab('clientes', this)">👤 Clientes</button>
+  <button onclick="showTab('reservas', this)">📋 Reservas</button>
+</nav>
+
+<!-- ══════════ VEHÍCULOS ══════════ -->
+<section id="vehiculos" class="section active">
+  <h2>Gestión de Vehículos</h2>
+
+  <div class="card">
+    <h3>Registrar nuevo vehículo</h3>
+    <form id="form-vehiculo">
+      <div class="form-grid">
+        <label>Marca    <input id="marca"       type="text"   placeholder="Toyota"  required /></label>
+        <label>Modelo   <input id="modelo"      type="text"   placeholder="Corolla" required /></label>
+        <label>Año      <input id="ano"         type="number" placeholder="2024" min="1900" max="2099" required /></label>
+        <label>Precio   <input id="precio"      type="number" placeholder="75000000" min="0" step="1000" required /></label>
+        <label>Color    <input id="color"       type="text"   placeholder="Blanco"  required /></label>
+        <label>Kilometraje <input id="kilometraje" type="number" placeholder="0" min="0" required /></label>
+        <label>Estado
+          <select id="estado" required>
+            <option value="">Seleccionar…</option>
+            <option value="Nuevo">Nuevo</option>
+            <option value="Usado">Usado</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit" class="btn-primary">Registrar Vehículo</button>
+      <p class="msg" id="msg-vehiculo"></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Listado de vehículos</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Marca</th><th>Modelo</th><th>Año</th>
+            <th>Precio</th><th>Color</th><th>Km</th><th>Estado</th><th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-vehiculos"><tr><td colspan="9" style="color:var(--muted);text-align:center;padding:20px">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CLIENTES ══════════ -->
+<section id="clientes" class="section">
+  <h2>Gestión de Clientes</h2>
+
+  <div class="card">
+    <h3>Registrar nuevo cliente</h3>
+    <form id="form-cliente">
+      <div class="form-grid">
+        <label>Nombre   <input id="nombre"   type="text"  placeholder="Carlos Pérez" required /></label>
+        <label>Email    <input id="email"    type="email" placeholder="carlos@mail.com" required /></label>
+        <label>Teléfono <input id="telefono" type="tel"   placeholder="3001234567" required /></label>
+        <label>Ciudad   <input id="ciudad"   type="text"  placeholder="Medellín" required /></label>
+      </div>
+      <button type="submit" class="btn-primary">Registrar Cliente</button>
+      <p class="msg" id="msg-cliente"></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Listado de clientes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Ciudad</th><th>Acción</th></tr>
+        </thead>
+        <tbody id="tabla-clientes"><tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ RESERVAS ══════════ -->
+<section id="reservas" class="section">
+  <h2>Gestión de Reservas</h2>
+
+  <div class="card">
+    <h3>Registrar nueva reserva</h3>
+    <form id="form-reserva">
+      <div class="form-grid">
+        <label>Fecha de reserva  <input id="fecha_reserva"    type="date" required /></label>
+        <label>Tipo de transacción
+          <select id="tipo_transaccion" required>
+            <option value="">Seleccionar…</option>
+            <option value="Compra">Compra</option>
+            <option value="Arriendo">Arriendo</option>
+          </select>
+        </label>
+        <label>ID Cliente  <input id="id_cliente"  type="number" placeholder="1" min="1" required /></label>
+        <label>ID Vehículo <input id="id_vehiculo" type="number" placeholder="1" min="1" required /></label>
+      </div>
+      <button type="submit" class="btn-primary">Registrar Reserva</button>
+      <p class="msg" id="msg-reserva"></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Listado de reservas</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Cliente</th><th>Vehículo</th><th>Acción</th></tr>
+        </thead>
+        <tbody id="tabla-reservas"><tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+<script src="script.js"></script>
+</body>
+</html>
