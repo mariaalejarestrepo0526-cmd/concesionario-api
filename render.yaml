@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: concesionario-api
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        fromDatabase:
+          name: concesionario-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: concesionario-db
+          property: port
+      - key: DB_USER
+        fromDatabase:
+          name: concesionario-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: concesionario-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: concesionario-db
+          property: database
+
+databases:
+  - name: concesionario-db
+    databaseName: concesionario
+    plan: free
